@@ -20,7 +20,9 @@ import { TerminalToolbarComponent } from './components/terminalToolbar.component
 import { ColorSchemeSelectorComponent } from './components/colorSchemeSelector.component'
 import { InputProcessingSettingsComponent } from './components/inputProcessingSettings.component'
 import { ColorSchemeSettingsForModeComponent } from './components/colorSchemeSettingsForMode.component'
-
+import { AICommandModalComponent } from './components/aiCommandModal.component'
+import { AICommandSettingsComponent } from './components/aiCommandSettings.component'
+import { AICommandService } from './services/aiCommand.service'
 import { TerminalDecorator } from './api/decorator'
 import { TerminalContextMenuItemProvider } from './api/contextMenuProvider'
 import { TerminalColorSchemeProvider } from './api/colorSchemeProvider'
@@ -64,6 +66,8 @@ import { DefaultColorSchemes } from './colorSchemes'
 
         { provide: CLIHandler, useClass: TerminalCLIHandler, multi: true },
         { provide: TerminalColorSchemeProvider, useClass: DefaultColorSchemes, multi: true },
+        AICommandService,
+
     ],
     declarations: [
         ColorPickerComponent,
@@ -78,6 +82,8 @@ import { DefaultColorSchemes } from './colorSchemes'
         TerminalToolbarComponent,
         InputProcessingSettingsComponent,
         ColorSchemeSettingsForModeComponent,
+        AICommandModalComponent,
+        AICommandSettingsComponent,
     ],
     exports: [
         ColorPickerComponent,
@@ -87,9 +93,17 @@ import { DefaultColorSchemes } from './colorSchemes'
         LoginScriptsSettingsComponent,
         TerminalToolbarComponent,
         InputProcessingSettingsComponent,
+        AICommandSettingsComponent,
     ],
 })
-export default class TerminalModule { } // eslint-disable-line @typescript-eslint/no-extraneous-class
+export default class TerminalModule {
+    constructor() {
+        console.log('[AI Command] TerminalModule initialized')
+        console.log('[AI Command] AICommandModalComponent registered')
+        console.log('[AI Command] AICommandSettingsComponent registered')
+        console.log('[AI Command] AICommandService registered')
+    }
+} // eslint-disable-line @typescript-eslint/no-extraneous-class
 
 export { TerminalDecorator, TerminalContextMenuItemProvider, TerminalColorSchemeProvider }
 export { Frontend, XTermFrontend, XTermWebGLFrontend }

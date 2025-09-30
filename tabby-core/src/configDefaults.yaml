@@ -33,6 +33,7 @@ hotkeys:
     __nonStructural: true
   group-selectors:
     __nonStructural: true
+  ai-command: []
 profiles: []
 groups: []
 profileDefaults:

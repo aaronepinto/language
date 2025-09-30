@@ -1,0 +1,28 @@
+.modal-body
+    .d-flex.align-items-center.gap-2
+        input.form-control(
+            #promptInput,
+            type='text',
+            autofocus,
+            [(ngModel)]='prompt',
+            (keydown.enter)='generate()',
+            (keydown.escape)='cancel()',
+            [placeholder]='"Describe what you want to do..."|translate',
+            [disabled]='isGenerating'
+        )
+        button.btn.btn-primary(
+            (click)='generate()',
+            [disabled]='!prompt.trim() || isGenerating'
+        )
+            i.fas.fa-magic(*ngIf='!isGenerating')
+            i.fas.fa-spinner.fa-spin(*ngIf='isGenerating')
+
+    .alert.alert-danger.mt-2.mb-0(*ngIf='error')
+        i.fas.fa-exclamation-triangle.me-2
+        span {{ error }}
+
+    .result-preview.mt-2(*ngIf='result && !error')
+        .d-flex.align-items-center.gap-2
+            i.fas.fa-check.text-success
+            code.flex-grow-1 {{ result.command }}
+            small.text-muted Inserting...

@@ -113,11 +113,18 @@ export class TerminalHotkeyProvider extends HotkeyProvider {
             id: 'disconnect-tab',
             name: this.translate.instant('Disconnect current tab (Serial/Telnet/SSH)'),
         },
+        {
+            id: 'ai-command',
+            name: this.translate.instant('AI command generation'),
+        },
     ]
 
     constructor (private translate: TranslateService) { super() }
 
     async provide (): Promise<HotkeyDescription[]> {
+        console.log('[AI Command] TerminalHotkeyProvider providing hotkeys:', this.hotkeys.map(h => h.id))
+        const aiCommand = this.hotkeys.find(h => h.id === 'ai-command')
+        console.log('[AI Command] ai-command hotkey found:', aiCommand)
         return this.hotkeys
     }
 }

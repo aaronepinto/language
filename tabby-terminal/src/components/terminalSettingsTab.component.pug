@@ -236,3 +236,7 @@ div.mt-4(*ngIf='hostApp.platform === Platform.Windows')
             [(ngModel)]='config.store.terminal.setComSpec',
             (ngModelChange)='config.save()',
         )
+
+div.mt-4
+    h3(translate) AI Command Generation
+    ai-command-settings

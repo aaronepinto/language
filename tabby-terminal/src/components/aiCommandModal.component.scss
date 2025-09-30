@@ -1,0 +1,90 @@
+:host ::ng-deep .ai-command-modal-window {
+    pointer-events: none;
+}
+
+:host ::ng-deep .ai-command-modal-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0 0 2rem 0;
+    max-width: 800px;
+    width: 90%;
+    pointer-events: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.modal-body {
+    padding: 1rem 1.5rem;
+    min-width: 500px;
+    max-width: 800px;
+
+    @media (max-width: 768px) {
+        min-width: 100%;
+    }
+
+    .header {
+        h5 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .description {
+            font-size: 0.875rem;
+        }
+    }
+
+    textarea {
+        font-family: inherit;
+        resize: vertical;
+        min-height: 80px;
+        
+        &::placeholder {
+            opacity: 0.5;
+        }
+    }
+
+    .result-container {
+        .result-header {
+            color: var(--theme-fg-less);
+            
+            i {
+                color: var(--bs-primary);
+            }
+        }
+
+        .command-preview {
+            background: var(--theme-bg-more-2);
+            border: 1px solid var(--bs-border-color);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            overflow-x: auto;
+            
+            code {
+                color: var(--theme-fg);
+                white-space: pre-wrap;
+                word-break: break-all;
+            }
+        }
+
+        .explanation {
+            padding-left: 0.5rem;
+            border-left: 3px solid var(--bs-info);
+        }
+    }
+}
+
+.modal-footer {
+    border-top: 1px solid var(--bs-border-color);
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+
+    button {
+        i {
+            font-size: 0.875rem;
+        }
+    }
+}

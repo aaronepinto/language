@@ -1,0 +1,100 @@
+.alert.alert-info.mb-4
+    i.fas.fa-info-circle.me-2
+    span(translate) Generate shell commands from natural language using OpenRouter AI.
+
+.form-line.mb-4
+    .header
+        .title(translate) OpenRouter API Key
+        .description
+            span(translate) Get your key from
+            |
+            a.ms-1(href='https://openrouter.ai/keys', target='_blank') openrouter.ai/keys
+    .input-group
+        input.form-control(
+            type='password',
+            [(ngModel)]='config.apiKey',
+            placeholder='sk-or-v1-...',
+        )
+        button.btn.btn-primary((click)='saveApiKey()')
+            i.fas.fa-save.me-2
+            span(translate) Save Key
+
+.form-line
+    .header
+        .title(translate) AI Model
+        .description(translate) Choose the model for command generation (Groq models are fastest)
+    select.form-control(
+        [(ngModel)]='config.model'
+    )
+        option(
+            *ngFor='let model of models',
+            [value]='model.id'
+        ) {{ model.name }}
+
+.row
+    .col-md-6
+        .form-line
+            .header
+                .title(translate) Max Tokens
+                .description(translate) Maximum length of generated response (100-4000)
+            input.form-control(
+                type='number',
+                min='100',
+                max='4000',
+                step='50',
+                [(ngModel)]='config.maxTokens'
+            )
+
+    .col-md-6
+        .form-line
+            .header
+                .title(translate) Temperature
+                .description(translate) Creativity level (0 = deterministic, 1 = creative)
+            input.form-control(
+                type='number',
+                min='0',
+                max='1',
+                step='0.1',
+                [(ngModel)]='config.temperature'
+            )
+
+.btn-toolbar.mt-4
+    button.btn.btn-primary(
+        (click)='save()'
+    )
+        i.fas.fa-save
+        span.ms-2(translate) Save Configuration
+
+    button.btn.btn-secondary.ms-2(
+        (click)='resetToDefaults()'
+    )
+        i.fas.fa-undo
+        span.ms-2(translate) Reset to Defaults
+
+.mt-4
+    details
+        summary.mb-2
+            strong(translate) Setup Instructions
+        
+        .card.bg-dark.p-3
+            h6(translate) 1. Get an Anthropic API key
+            p
+                span(translate) Visit
+                |
+                a.ms-1(href='https://console.anthropic.com/', target='_blank') console.anthropic.com
+                |
+                span.ms-1(translate) to get your API key
+            
+            h6.mt-3(translate) 2. Add your API key
+            p(translate) Open src/services/aiCommand.service.ts and replace the placeholder:
+            pre.bg-secondary.p-2.rounded
+                code private readonly ANTHROPIC_API_KEY = 'sk-ant-YOUR-KEY-HERE'
+            
+            h6.mt-3(translate) 3. Rebuild the app
+            pre.bg-secondary.p-2.rounded
+                code.
+                    yarn build
+                    # or yarn dev for development
+            
+            h6.mt-3(translate) 4. Test the feature
+            p(translate) Press Cmd+K (or Ctrl+K) in the terminal to generate commands!

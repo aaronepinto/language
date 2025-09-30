@@ -49,5 +49,9 @@
     "rxjs": "^7",
     "tabby-core": "*",
     "tabby-settings": "*"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.65.0",
+    "openai": "^5.23.2"
   }
 }
