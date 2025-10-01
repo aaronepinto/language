@@ -1,7 +1,7 @@
 .terminal-toolbar-spacer
 .content(#content, [style.opacity]='frontendIsReady ? 1 : 0')
 .ai-command-hint(
-    *ngIf='hasFocus && frontendIsReady',
+    *ngIf='hasFocus && frontendIsReady && !showAIPanel',
     style='position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 10; pointer-events: none; opacity: 0.5; font-size: 13px; color: #999;'
 )
     span ⌘J to generate a command
@@ -12,6 +12,14 @@ search-panel(
     [@.disabled]='!config.store.accessibility.animations',
     [frontend]='frontend',
     (close)='showSearchPanel = false; frontend.cancelSearch()'
+)
+
+ai-command-panel(
+    *ngIf='showAIPanel',
+    [cwd]='aiPanelCwd',
+    [shell]='aiPanelShell',
+    (commandGenerated)='onAICommandGenerated($event)',
+    (closed)='onAIPanelClosed()'
 )
 
 button.btn.btn-sm.btn-link.toolbar-pin-button(

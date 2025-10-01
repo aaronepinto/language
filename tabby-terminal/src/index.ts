@@ -94,6 +94,7 @@ import { DefaultColorSchemes } from './colorSchemes'
         TerminalToolbarComponent,
         InputProcessingSettingsComponent,
         AICommandSettingsComponent,
+        AICommandModalComponent,
     ],
 })
 export default class TerminalModule {

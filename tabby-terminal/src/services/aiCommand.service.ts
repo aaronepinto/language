@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { ConfigService } from 'tabby-core'
 import { AICommandResult } from '../components/aiCommandModal.component'
-import OpenAI from 'openai'
+import Groq from 'groq-sdk'
 
 export interface AICommandConfig {
     apiKey?: string
@@ -13,22 +13,17 @@ export interface AICommandConfig {
 @Injectable({ providedIn: 'root' })
 export class AICommandService {
     private config: AICommandConfig
-    private openai: OpenAI
+    private groq: Groq
 
     constructor(
         private configService: ConfigService,
     ) {
         this.config = this.configService.store.aiCommand || {}
 
-        // Initialize OpenRouter client (uses OpenAI SDK)
-        this.openai = new OpenAI({
-            baseURL: 'https://openrouter.ai/api/v1',
+        // Initialize Groq client
+        this.groq = new Groq({
             apiKey: this.config.apiKey || 'PLACEHOLDER_KEY',
             dangerouslyAllowBrowser: true,
-            defaultHeaders: {
-                'HTTP-Referer': 'https://github.com/Eugeny/tabby',
-                'X-Title': 'Tabby Terminal',
-            },
         })
     }
 
@@ -38,14 +33,9 @@ export class AICommandService {
         this.configService.save()
 
         // Recreate client with new key
-        this.openai = new OpenAI({
-            baseURL: 'https://openrouter.ai/api/v1',
+        this.groq = new Groq({
             apiKey: apiKey,
             dangerouslyAllowBrowser: true,
-            defaultHeaders: {
-                'HTTP-Referer': 'https://github.com/Eugeny/tabby',
-                'X-Title': 'Tabby Terminal',
-            },
         })
     }
 
@@ -57,9 +47,17 @@ export class AICommandService {
         const systemPrompt = this.buildSystemPrompt(shell)
         const userPrompt = this.buildUserPrompt(prompt, cwd)
 
+        const startTime = Date.now()
+        console.log('[AI Command] Groq API Request:', {
+            model: this.config.model || 'llama-3.1-8b-instant',
+            prompt,
+            cwd,
+            shell,
+        })
+
         try {
-            const completion = await this.openai.chat.completions.create({
-                model: this.config.model || 'meta-llama/llama-4-scout',
+            const completion = await this.groq.chat.completions.create({
+                model: this.config.model || 'llama-3.1-8b-instant',
                 max_tokens: this.config.maxTokens || 500,
                 temperature: this.config.temperature !== undefined ? this.config.temperature : 0.3,
                 messages: [
@@ -73,28 +71,27 @@ export class AICommandService {
                     },
                 ],
                 response_format: {
-                    type: 'json_schema',
-                    json_schema: {
-                        name: 'command_response',
-                        strict: true,
-                        schema: {
-                            type: 'object',
-                            properties: {
-                                command: {
-                                    type: 'string',
-                                    description: 'The shell command to execute',
-                                },
-                                explanation: {
-                                    type: 'string',
-                                    description: 'Brief explanation of what the command does',
-                                },
-                            },
-                            required: ['command'],
-                            additionalProperties: false,
-                        },
-                    },
+                    type: 'json_object',
                 },
-            } as any)
+            })
+
+            const duration = Date.now() - startTime
+
+            // Log detailed response with Groq-specific info
+            console.log('[AI Command] Groq API Response:', {
+                duration_ms: duration,
+                model: completion.model,
+                usage: completion.usage,
+                id: completion.id,
+                created: completion.created,
+                x_groq: (completion as any).x_groq, // Groq-specific metadata
+            })
+
+            // Log tokens per second
+            if (completion.usage) {
+                const tokensPerSecond = (completion.usage.total_tokens / duration * 1000).toFixed(0)
+                console.log(`[AI Command] Performance: ${tokensPerSecond} tokens/sec`)
+            }
 
             const responseText = completion.choices[0]?.message?.content
             if (!responseText) {
@@ -105,13 +102,13 @@ export class AICommandService {
         } catch (error: any) {
             console.error('AI command generation failed:', error)
 
-            // Handle API errors
-            if (error.status === 401) {
-                throw new Error('Invalid API key. Check your OpenRouter API key in settings.')
+            // Handle Groq API errors
+            if (error.status === 401 || error.status === 403) {
+                throw new Error('Invalid Groq API key. Check your key in settings.')
             } else if (error.status === 429) {
-                throw new Error('Rate limit exceeded. Please try again later.')
-            } else if (error.status === 402) {
-                throw new Error('Insufficient credits. Add credits to your OpenRouter account.')
+                throw new Error('Rate limit exceeded. Groq free tier: 30 req/min, 14,400 req/day')
+            } else if (error.status === 400) {
+                throw new Error(`Bad request: ${error.message || 'Check model name'}`)
             }
 
             throw new Error(error.message || 'Failed to generate command')

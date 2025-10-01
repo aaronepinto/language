@@ -1,9 +1,5 @@
-import { Component, Input } from '@angular/core'
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, AfterViewInit } from '@angular/core'
 import { AICommandService } from '../services/aiCommand.service'
-import { ToastrService } from 'ngx-toastr'
-import { Subject } from 'rxjs'
-import { debounceTime } from 'rxjs/operators'
 
 export interface AICommandResult {
     command: string
@@ -11,32 +7,31 @@ export interface AICommandResult {
 }
 
 @Component({
-    selector: 'ai-command-modal',
+    selector: 'ai-command-panel',
     templateUrl: './aiCommandModal.component.pug',
     styleUrls: ['./aiCommandModal.component.scss'],
 })
-export class AICommandModalComponent {
+export class AICommandModalComponent implements AfterViewInit {
     @Input() cwd?: string
     @Input() shell?: string
+    @Output() commandGenerated = new EventEmitter<string>()
+    @Output() closed = new EventEmitter<void>()
+    @ViewChild('promptInput') promptInput?: ElementRef
 
     prompt = ''
     isGenerating = false
     result: AICommandResult | null = null
     error: string | null = null
-    
-    private promptSubject = new Subject<string>()
 
     constructor(
-        private modalInstance: NgbActiveModal,
         private aiCommand: AICommandService,
-        private toastr: ToastrService,
-    ) {
-        // Debounce prompt changes for auto-generation (optional feature)
-        this.promptSubject.pipe(
-            debounceTime(500)
-        ).subscribe(() => {
-            // Could implement auto-generate here
-        })
+    ) {}
+
+    ngAfterViewInit(): void {
+        // Auto-focus input when panel appears
+        setTimeout(() => {
+            this.promptInput?.nativeElement?.focus()
+        }, 100)
     }
 
     async generate(): Promise<void> {
@@ -60,34 +55,28 @@ export class AICommandModalComponent {
                 console.log('[AI Command] Auto-inserting command:', this.result.command)
                 // Small delay so user can see the result
                 setTimeout(() => {
-                    this.insertCommand()
+                    this.commandGenerated.emit(this.result!.command)
+                    this.close()
                 }, 500)
             }
         } catch (error: any) {
-            this.error = error.message || 'Failed to generate command'
-            this.toastr.error(this.error || 'Failed to generate command')
+            console.error('[AI Command] Full error:', error)
+            this.error = error.message || error.toString() || 'Failed to generate command'
+            // Don't show toast, error is visible in panel
         } finally {
             this.isGenerating = false
         }
     }
 
-    onPromptChange(): void {
-        this.promptSubject.next(this.prompt)
+    close(): void {
+        this.prompt = ''
+        this.result = null
+        this.error = null
+        this.closed.emit()
     }
 
-    insertCommand(): void {
-        if (this.result) {
-            this.modalInstance.close(this.result.command)
-        }
-    }
-
-    cancel(): void {
-        this.modalInstance.dismiss()
-    }
-
-    executeCommand(): void {
-        if (this.result) {
-            this.modalInstance.close(this.result.command + '\n') // Add newline to execute
-        }
+    retry(): void {
+        this.error = null
+        this.generate()
     }
 }

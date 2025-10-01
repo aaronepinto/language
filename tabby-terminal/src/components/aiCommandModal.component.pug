@@ -1,28 +1,37 @@
-.modal-body
-    .d-flex.align-items-center.gap-2
-        input.form-control(
+.ai-panel-container(
+    (click)='$event.stopPropagation()',
+    (mousedown)='$event.stopPropagation()',
+    (keydown)='$event.stopPropagation()'
+)
+    .ai-panel-input-row
+        input.ai-input(
             #promptInput,
             type='text',
-            autofocus,
+            tabindex='1',
             [(ngModel)]='prompt',
-            (keydown.enter)='generate()',
-            (keydown.escape)='cancel()',
-            [placeholder]='"Describe what you want to do..."|translate',
+            (keydown.enter)='generate(); $event.stopPropagation()',
+            (keydown.escape)='close(); $event.stopPropagation()',
+            (click)='$event.stopPropagation()',
+            (mousedown)='$event.stopPropagation()',
+            [placeholder]='"Ask AI to generate a command..."|translate',
             [disabled]='isGenerating'
         )
-        button.btn.btn-primary(
+        button.ai-generate-btn(
             (click)='generate()',
-            [disabled]='!prompt.trim() || isGenerating'
+            [disabled]='!prompt.trim() || isGenerating',
+            [class.generating]='isGenerating'
         )
-            i.fas.fa-magic(*ngIf='!isGenerating')
+            i.fas.fa-wand-magic-sparkles(*ngIf='!isGenerating')
             i.fas.fa-spinner.fa-spin(*ngIf='isGenerating')
+        button.ai-close-btn((click)='close()')
+            i.fas.fa-times
 
-    .alert.alert-danger.mt-2.mb-0(*ngIf='error')
-        i.fas.fa-exclamation-triangle.me-2
-        span {{ error }}
+    .ai-result-row(*ngIf='result && !error')
+        i.fas.fa-check-circle.text-success.me-2
+        code.ai-command {{ result.command }}
+        small.ai-status.ms-auto Inserting...
 
-    .result-preview.mt-2(*ngIf='result && !error')
-        .d-flex.align-items-center.gap-2
-            i.fas.fa-check.text-success
-            code.flex-grow-1 {{ result.command }}
-            small.text-muted Inserting...
+    .ai-error-row(*ngIf='error')
+        i.fas.fa-exclamation-circle.text-danger.me-2
+        span.ai-error-text {{ error }}
+        button.btn.btn-sm.btn-link.ms-auto((click)='retry()') Retry

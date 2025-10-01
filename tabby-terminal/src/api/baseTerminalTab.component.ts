@@ -15,8 +15,6 @@ import { SearchPanelComponent } from '../components/searchPanel.component'
 import { MultifocusService } from '../services/multifocus.service'
 import { getTerminalBackgroundColor } from '../helpers'
 
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
-import { AICommandModalComponent } from '../components/aiCommandModal.component'
 
 const INACTIVE_TAB_UNLOAD_DELAY = 1000 * 30
 const OSC_FOCUS_IN = Buffer.from('\x1b[I')
@@ -95,6 +93,9 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
 
     /** @hidden */
     frontendIsReady = false
+    showAIPanel = false
+    aiPanelCwd?: string
+    aiPanelShell = 'bash'
 
     frontendReady = new Subject<void>()
     size: ResizeEvent
@@ -131,7 +132,6 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
     protected translate: TranslateService
     protected multifocus: MultifocusService
     protected themes: ThemesService
-    protected ngbModal: NgbModal
     // Deps end
 
     protected logger: Logger
@@ -211,7 +211,6 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
         this.translate = injector.get(TranslateService)
         this.multifocus = injector.get(MultifocusService)
         this.themes = injector.get(ThemesService)
-        this.ngbModal = injector.get(NgbModal)
         this.logger = this.log.create('baseTerminalTab')
         this.setTitle(this.translate.instant('Terminal'))
 
@@ -601,37 +600,34 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
     }
 
     async openAICommandModal(): Promise<void> {
-        console.log('[AI Command] openAICommandModal called')
-        console.log('[AI Command] ngbModal:', this.ngbModal)
-        console.log('[AI Command] AICommandModalComponent:', AICommandModalComponent)
+        console.log('[AI Command] Opening AI panel')
+        console.log('[AI Command] Before - showAIPanel:', this.showAIPanel)
 
-        const modal = this.ngbModal.open(AICommandModalComponent, {
-            size: 'lg',
-            centered: false,
-            backdrop: false,
-            modalDialogClass: 'ai-command-modal-bottom',
-            windowClass: 'ai-command-modal-window',
-        })
-
-        console.log('[AI Command] Modal opened:', modal)
-
+        // Get working directory if supported
         if (this.session?.supportsWorkingDirectory()) {
-            modal.componentInstance.cwd = await this.session.getWorkingDirectory()
+            this.aiPanelCwd = (await this.session.getWorkingDirectory()) || undefined
         }
-        modal.componentInstance.shell = 'bash'
+        this.aiPanelShell = 'bash'
 
-        console.log('[AI Command] Modal instance configured')
+        // Show the panel
+        this.showAIPanel = true
+        console.log('[AI Command] After - showAIPanel:', this.showAIPanel)
+        console.log('[AI Command] aiPanelCwd:', this.aiPanelCwd)
+        console.log('[AI Command] aiPanelShell:', this.aiPanelShell)
+    }
 
-        try {
-            const command = await modal.result
-            console.log('[AI Command] Command generated:', command)
-            if (command) {
-                // Use sendInput instead of write to make it editable
-                this.sendInput(command)
-            }
-        } catch (error) {
-            console.log('[AI Command] Modal dismissed or error:', error)
+    onAICommandGenerated(command: string): void {
+        console.log('[AI Command] Command generated:', command)
+        if (command) {
+            // Use sendInput instead of write to make it editable
+            this.sendInput(command)
         }
+    }
+
+    onAIPanelClosed(): void {
+        console.log('[AI Command] Panel closed')
+        this.showAIPanel = false
+        this.frontend?.focus()
     }
 
     zoomIn (): void {

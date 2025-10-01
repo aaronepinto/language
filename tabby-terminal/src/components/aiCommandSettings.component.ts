@@ -1,6 +1,5 @@
 import { Component } from '@angular/core'
 import { AICommandService } from '../services/aiCommand.service'
-import { ToastrService } from 'ngx-toastr'
 
 @Component({
     selector: 'ai-command-settings',
@@ -11,17 +10,15 @@ export class AICommandSettingsComponent {
     config: any
 
     models = [
-        { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout (Groq - Fast & Cheap)', provider: 'Groq' },
-        { id: 'qwen/qwen3-32b', name: 'Qwen 3 32B (Groq - Fast)', provider: 'Groq' },
-        { id: 'google/gemma-2-9b-it', name: 'Gemma 2 9B (Groq - Fastest)', provider: 'Groq' },
-        { id: 'openai/gpt-4o', name: 'GPT-4o (Most Capable)', provider: 'OpenAI' },
-        { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini (Fast & Cheap)', provider: 'OpenAI' },
-        { id: 'anthropic/claude-sonnet-4-20250514', name: 'Claude Sonnet 4', provider: 'Anthropic' },
+        { id: 'llama-3.1-8b-instant', name: 'Llama 3.1 8B Instant (Fastest)', speed: '~500 tok/s' },
+        { id: 'gemma2-9b-it', name: 'Gemma 2 9B IT (Very Fast)', speed: '~450 tok/s' },
+        { id: 'llama-3.3-70b-versatile', name: 'Llama 3.3 70B (Most Capable)', speed: '~300 tok/s' },
+        { id: 'meta-llama/llama-4-scout-17b-16e-instruct', name: 'Llama 4 Scout (Preview)', speed: '~400 tok/s' },
+        { id: 'meta-llama/llama-4-maverick-17b-128e-instruct', name: 'Llama 4 Maverick (Preview)', speed: '~400 tok/s' },
     ]
 
     constructor(
         private aiCommand: AICommandService,
-        private toastr: ToastrService,
     ) {
         console.log('[AI Command Settings] Component constructor called')
         this.config = this.aiCommand.getConfig()
@@ -29,7 +26,7 @@ export class AICommandSettingsComponent {
 
         // Set defaults if not configured
         if (!this.config.model) {
-            this.config.model = 'meta-llama/llama-4-scout'
+            this.config.model = 'llama-3.1-8b-instant'
         }
         if (this.config.maxTokens === undefined) {
             this.config.maxTokens = 500
@@ -43,37 +40,22 @@ export class AICommandSettingsComponent {
         console.log('[AI Command Settings] Config with defaults:', this.config)
     }
 
-    saveApiKey(): void {
-        if (!this.config.apiKey || this.config.apiKey.trim().length === 0) {
-            this.toastr.error('Please enter an API key')
-            return
+    onApiKeyChange(): void {
+        if (this.config.apiKey && this.config.apiKey.trim().length > 0) {
+            this.aiCommand.updateApiKey(this.config.apiKey)
         }
-        this.aiCommand.updateApiKey(this.config.apiKey)
-        this.toastr.success('API key saved')
     }
 
     save(): void {
-        // Validate configuration
+        // Validate and auto-save
         if (this.config.maxTokens < 100 || this.config.maxTokens > 4000) {
-            this.toastr.error('Max tokens must be between 100 and 4000')
-            return
+            this.config.maxTokens = Math.max(100, Math.min(4000, this.config.maxTokens))
         }
 
         if (this.config.temperature < 0 || this.config.temperature > 1) {
-            this.toastr.error('Temperature must be between 0 and 1')
-            return
+            this.config.temperature = Math.max(0, Math.min(1, this.config.temperature))
         }
 
         this.aiCommand.updateConfig(this.config)
-        this.toastr.success('AI command settings saved')
-    }
-
-    resetToDefaults(): void {
-        this.config = {
-            model: 'claude-sonnet-4-5-20250929',
-            maxTokens: 500,
-            temperature: 0.3,
-        }
-        this.save()
     }
 }
